@@ -16,8 +16,10 @@
  * Per job: the scheduler leases it (expQueueScheduler::claim()), the worker becomes the user who queued it, calls the
  * handler outside any transaction, and ends the job with a compare-and-set on its lease (a run whose lease was reaped
  * meanwhile changes nothing). Between jobs the kernel's in-memory caches are cleared, so memory stays flat; the
- * worker stops at --max-jobs, --max-seconds, the memory limit, SIGTERM/SIGINT (after the current job) or, with
- * --until-empty, when nothing is ready.
+ * worker stops at --max-jobs, --max-seconds, the memory limit, SIGTERM/SIGINT (after the current job), a restart
+ * request (./console ext:expqueue:restart), a change of the class autoload maps (new or renamed classes after a deploy
+ * or ezpgenerateautoloads) or, with --until-empty, when nothing is ready. A process keeps the classes and settings it
+ * loaded, so a worker that outlives a code change would run old and new files side by side.
  *
  * Its row in expqueue_worker carries the heartbeat the dashboard and the cron part read.
  */
@@ -49,6 +51,12 @@ class expQueueWorker
 
     /** @var int|null the job being run */
     protected $current = null;
+
+    /** @var string the code stamp at the start (see codeStamp()) */
+    protected $codeStamp = '';
+
+    /** @var float when this worker started */
+    protected $startedAt = 0.0;
 
     /**
      * @param array $options classes (string[]), resources (string[]), max_jobs (0 = none), max_seconds (0 = none),
@@ -109,6 +117,8 @@ class expQueueWorker
         if ( $refusal !== null )
             throw new expQueueException( $refusal );
         $started = microtime( true );
+        $this->startedAt = $started;
+        $this->codeStamp = self::codeStamp();
         $this->register();
         $this->signals();
         $idle = 0.0;
@@ -136,6 +146,12 @@ class expQueueWorker
                 if ( $this->options['memory'] > 0 && memory_get_usage( true ) >= $this->options['memory'] )
                 {
                     $why = 'memory';
+                    break;
+                }
+                $stale = $this->staleReason();
+                if ( $stale !== null )
+                {
+                    $why = $stale;
                     break;
                 }
                 $this->scheduler->maintenance();
@@ -417,6 +433,53 @@ class expQueueWorker
         $guard = 0;
         while ( $db->transactionCounter() > 0 && $guard++ < 100 )
             $db->rollback();
+    }
+
+    /** @return string|null restart (a restart was requested after this worker started), code-changed (the autoload maps changed), or null */
+    protected function staleReason()
+    {
+        $requested = self::restartRequestedAt();
+        if ( $requested !== null && $requested >= $this->startedAt )
+            return 'restart';
+        return self::codeStamp() !== $this->codeStamp ? 'code-changed' : null;
+    }
+
+    /** @return string the size and modification time of the class autoload maps of the installation */
+    public static function codeStamp()
+    {
+        $root = class_exists( 'eZSys', false ) ? eZSys::rootDir() : dirname( __DIR__, 3 );
+        $stamp = '';
+        foreach ( array( 'autoload/ezp_kernel.php', 'var/autoload/ezp_extension.php', 'var/autoload/ezp_override.php' ) as $file )
+        {
+            $path = $root . '/' . $file;
+            clearstatcache( true, $path );
+            $stamp .= is_file( $path ) ? $file . ':' . filesize( $path ) . ':' . filemtime( $path ) . ';' : $file . ':-;';
+        }
+        return $stamp;
+    }
+
+    /** @return string the file whose time asks the workers of this var directory to restart */
+    public static function restartFile()
+    {
+        return expQueueLock::directory() . '/restart';
+    }
+
+    /** @return float|null when a restart was last requested, null if never */
+    public static function restartRequestedAt()
+    {
+        $file = self::restartFile();
+        clearstatcache( true, $file );
+        if ( !is_file( $file ) )
+            return null;
+        $value = trim( (string) @file_get_contents( $file ) );
+        return is_numeric( $value ) ? (float) $value : (float) filemtime( $file );
+    }
+
+    /** @return float|null the request time, null when the file cannot be written */
+    public static function requestRestart()
+    {
+        $now = microtime( true );
+        return @file_put_contents( self::restartFile(), sprintf( '%.6F', $now ), LOCK_EX ) === false ? null : $now;
     }
 
     /** Clears the kernel's in-memory caches between jobs, so memory stays flat. */

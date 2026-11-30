@@ -18,6 +18,11 @@ in a web request or in a Velocity worker: `expQueueWorker` refuses to start ther
   supervisor (systemd, cron) starts a fresh process.
 - SIGTERM / SIGINT: it finishes the job it runs, then leaves (with pcntl). A job longer than the stop timeout is
   killed with the process; its lease expires and it runs again.
+- A process keeps the classes and settings it loaded at its start. After a deploy or a code change a worker leaves
+  after its current job, so the supervisor starts it with the new code: when `./console ext:expqueue:restart` was run
+  after the worker started (deploy scripts call it after switching the release), or when the class autoload maps
+  (`autoload/ezp_kernel.php`, `var/autoload/ezp_extension.php`, `var/autoload/ezp_override.php`) changed. It stops with
+  the reason `restart` or `code-changed`. A worker started by hand without a supervisor is not started again.
 - Its row in `expqueue_worker` (heartbeat every `Heartbeat` seconds) is what the dashboard and the cron part read.
 
 ## The cron part (the default)

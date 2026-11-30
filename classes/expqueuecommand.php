@@ -70,6 +70,8 @@ class expQueueCommand
         'install-schema' => array( 'Creates or upgrades the tables of expqueue (idempotent) and reports what is missing.', '[install][check][print:][write-files]',
                                    array( 'install' => 'create the missing tables, columns and indexes (the default)', 'check' => 'only report what is missing',
                                           'print' => 'print the SQL of mysql, postgresql, sqlite or oracle', 'write-files' => 'rewrite share/db_schema.dba and sql/*/schema*' ) ),
+        'restart' => array( 'Asks every running worker of this var directory to leave after its current job, so its supervisor starts it with the new code (after a deploy).', '',
+                            array() ),
         'service' => array( 'The systemd service of the workers: service install|start|stop|status|uninstall (root, except status and --dry-run).', '[dry-run][instances:]',
                             array( 'dry-run' => 'show what it would write and run', 'instances' => 'worker processes (default [ServiceSettings] Instances)' ) ),
     );
@@ -368,6 +370,18 @@ class expQueueCommand
                 $this->cli->output( "$ref: " . ( $state === 'running' ? 'cancel requested (it stops at its next check)' : 'cancelled' ) );
         }
         return $code;
+    }
+
+    protected function cmdRestart()
+    {
+        $at = expQueueWorker::requestRestart();
+        if ( $at === null )
+        {
+            $this->cli->error( 'FAIL cannot write ' . expQueueWorker::restartFile() );
+            return 1;
+        }
+        $this->cli->output( 'PASS workers started before ' . date( 'Y-m-d H:i:s', (int) $at ) . ' leave after their current job' );
+        return 0;
     }
 
     protected function cmdPause()
