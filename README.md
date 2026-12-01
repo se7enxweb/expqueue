@@ -19,7 +19,7 @@ job does: extensions register job types and their handlers in `expqueue.ini`.
 - **Admin pages** (Setup > Job queue): a dashboard (key figures, jobs per hour, classes, resources, workers, cron
   and service status, dead letter, groups), job list, job and group pages with controls. Policies `expqueue/view`
   and `expqueue/manage`.
-- **CLI**: `./console ext:expqueue:work|status|list|show|enqueue|cancel|pause|resume|retry|purge|install-schema|service`.
+- **CLI**: `./console ext:expqueue:work|status|list|show|enqueue|cancel|pause|resume|retry|purge|install-schema|restart|service`.
 - **Every engine of the kernel**: MySQL/MariaDB, PostgreSQL, SQLite, Oracle and MongoDB.
 
 ```php

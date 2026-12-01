@@ -17,6 +17,7 @@ nothing to do, 3 unknown job or group.
 | `retry <uuid|id>...` / `retry --dead [--type=]` | requeues with the attempts reset |
 | `purge [--days=N] [--dead-days=N] [--type=] [--dry-run]` | removes old done, cancelled and dead jobs with their events |
 | `install-schema [--check] [--print=<engine>] [--write-files]` | creates or upgrades the tables (default), reports what is missing, prints the SQL, regenerates `share/` and `sql/` |
+| `restart` | asks every worker of this var directory to leave after its current job (after a deploy); its supervisor starts it again with the new code |
 | `service install|start|stop|status|uninstall [--dry-run] [--instances=N]` | the systemd service (root, except status and --dry-run) |
 
 Examples:
