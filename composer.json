@@ -1,7 +1,7 @@
 {
     "name": "se7enxweb/expqueue",
     "description": "The Exponential job queue: a generic, database-backed job queue with priority classes, fair scheduling, per-resource concurrency limits, leases, retries, a dead letter, idempotency, CLI/cron/systemd workers and an admin dashboard",
-    "type": "ezpublish-legacy-extension",
+    "type": "exponential-extension",
     "keywords": [ "Exponential", "Exponential 6", "legacy extension", "job queue", "background jobs", "worker", "scheduler", "systemd", "cron" ],
     "homepage": "https://github.com/se7enxweb/expqueue",
     "license": "GPL-2.0-or-later",
@@ -17,13 +17,14 @@
         "ext-json": "*",
         "ext-mbstring": "*",
         "se7enxweb/exponential": "^6.0.14",
-        "se7enxweb/ezpublish-legacy-installer": "*"
+        "se7enxweb/exponential-legacy-installer": "^2.2.6"
     },
     "suggest": {
         "ext-pcntl": "lets a worker finish its current job on SIGTERM/SIGINT before it leaves",
         "ext-posix": "lets workers started as root become the site user"
     },
     "extra": {
+        "exponential-extension-name": "expqueue",
         "ezpublish-legacy-extension-name": "expqueue"
     }
 }
