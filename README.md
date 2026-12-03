@@ -34,3 +34,5 @@ database per engine, troubleshooting.
 
 Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.
 Licensed under the GNU General Public License v2.0 (or any later version), see [LICENSE](LICENSE).
+
+**Official status:** Officially Supported for Exponential 6.

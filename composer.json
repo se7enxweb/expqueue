@@ -24,6 +24,7 @@
         "ext-posix": "lets workers started as root become the site user"
     },
     "extra": {
+        "exponential": { "status": "supported" },
         "exponential-extension-name": "expqueue",
         "ezpublish-legacy-extension-name": "expqueue"
     }
