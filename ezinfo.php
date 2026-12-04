@@ -10,7 +10,7 @@ class expqueueInfo
     {
         return array(
             'Name'      => 'Exponential job queue (expqueue)',
-            'Version'   => "0.1.12",
+            'Version'   => "0.1.13",
             'Official status'   => "Supported",
             'Author'    => '7x',
             'Copyright' => "Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.",

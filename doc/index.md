@@ -5,6 +5,7 @@
 | [architecture.md](architecture.md) | The pieces, the states of a job, claiming, leases, locks, root and the site user |
 | [scheduling.md](scheduling.md) | Priority classes, stride scheduling, aging, starvation guard, MinShare, quotas, resources, rules |
 | [api.md](api.md) | The API for producers and handlers, with a worked example handler |
+| [jobs-api.md](jobs-api.md) | The feature set jobs of the Exponential API contract: list, get, cancel and retry jobs over REST and GraphQL ([German](jobs-api.ger-DE.md)) |
 | [workers-cron-systemd.md](workers-cron-systemd.md) | The worker, the cron part, the systemd service |
 | [admin.md](admin.md) | Setup > Job queue: the pages, the controls, the policies |
 | [cli.md](cli.md) | Every `./console ext:expqueue:*` command |
